@@ -1,0 +1,100 @@
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local MarketplaceService = game:GetService("MarketplaceService")
+
+local LocalPlayer = Players.LocalPlayer
+
+local gameName = "Unknown Game"
+pcall(function()
+gameName = MarketplaceService:GetProductInfo(game.PlaceId).Name
+end)
+
+getgenv().GameExecutionCount = getgenv().GameExecutionCount or {}
+getgenv().GameExecutionCount[gameName] = (getgenv().GameExecutionCount[gameName] or 0) + 1
+local execCount = getgenv().GameExecutionCount[gameName]
+
+local avatarUrl = ""
+pcall(function()
+avatarUrl = Players:GetUserThumbnailAsync(
+LocalPlayer.UserId,
+Enum.ThumbnailType.Avatar,
+Enum.ThumbnailSize.Size420x420
+)
+end)
+
+local phTime = os.date("%B %d, %Y | %I:%M:%S %p", os.time() + 8 * 3600)
+
+local WebhookConfig = {
+Url = "https://discord.com/api/webhooks/1460669169287696404/jv0irZodPtDsfMBqRWeDDzTrcASzuRNDER8OMAVtFO_qKWGIYTUFoQt6XCsSxjWQuh3s",
+ScriptName = "@Seliware | " .. gameName,
+EmbedColor = 65535
+}
+
+local function sendWebhookNotification()
+local httpRequest =
+(syn and syn.request)
+or (http and http.request)Icon = "rbxassetid://98351449942658"
+or http_request
+or (fluxusRF_Auto_V3 and fluxus.request)
+or request
+
+if not httpRequest then return end  
+
+local executorName = "Unknown"  
+if identifyexecutor then  
+    executorName = identifyexecutor()  
+end  
+
+local payload = {  
+    username = "Script Execution Logger",  
+    avatar_url = avatarUrl,  
+    embeds = {  
+        {  
+            title = "Script Executed",  
+            description = WebhookConfig.ScriptName,  
+            color = WebhookConfig.EmbedColor,  
+            thumbnail = {  
+                url = avatarUrl  
+            },  
+            fields = {  
+                {  
+                    name = "User Info",  
+                    value = "Display: " .. LocalPlayer.DisplayName  
+                        .. "\nUser: " .. LocalPlayer.Name  
+                        .. "\nID: " .. LocalPlayer.UserId,  
+                    inline = true  
+                },  
+                {  
+                    name = "Game Info",  
+                    value = "Game: " .. gameName  
+                        .. "\nPlace ID: " .. game.PlaceId  
+                        .. "\nJob ID: " .. game.JobId,  
+                    inline = true  
+                },  
+                {  
+                    name = "Executor",  
+                    value = executorName,  
+                    inline = false  
+                }  
+            },  
+            footer = {  
+                text = "Execute count: " .. execCount .. " | " .. phTime  
+            }  
+        }  
+    }  
+}  
+
+httpRequest({  
+    Url = WebhookConfig.Url,  
+    Method = "POST",  
+    Headers = {  
+        ["Content-Type"] = "application/json"  
+    },  
+    Body = HttpService:JSONEncode(payload)  
+})
+
+end
+
+task.spawn(function()
+pcall(sendWebhookNotification)
+end)
